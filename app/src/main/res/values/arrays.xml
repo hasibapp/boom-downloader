@@ -1,0 +1,7 @@
+<resources>
+  <string-array name="update_channels">
+    <item>STABLE</item>
+    <item>NIGHTLY</item>
+    <item>MASTER</item>
+  </string-array>
+</resources>

@@ -1,0 +1,28 @@
+[versions]
+agp = "9.1.1"
+kotlin = "2.5.0"
+coreKtx = "1.18.0"
+appcompat = "1.7.0"
+material = "1.12.0"
+constraintlayout = "2.2.1"
+recyclerview = "1.4.0"
+lifecycleRuntimeKtx = "2.8.7"
+coroutines = "1.10.2"
+ytdlpBoom = "1.0.24"
+ytdlpBoomCommons = "1.3"
+
+[libraries]
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+google-material = { group = "com.google.android.material", name = "material", version.ref = "material" }
+androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
+androidx-recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version.ref = "recyclerview" }
+androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycleRuntimeKtx" }
+kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
+
+# Single AAR: Python + yt-dlp + FFmpeg + aria2c
+ytdlp-boom = { group = "io.github.farimarwat", name = "youtubedl-boom", version.ref = "ytdlpBoom" }
+ytdlp-boom-commons = { group = "io.github.farimarwat", name = "youtubedl-boom-commons", version.ref = "ytdlpBoomCommons" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
