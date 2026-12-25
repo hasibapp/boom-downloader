@@ -183,30 +183,35 @@ class DownloadService : Service() {
       DownloadQueue.update(item.id) {
         it.copy(status = DownloadStatus.SAVING, percent = 100f, detail = "Downloads-এ সেভ হচ্ছে…")
       }
-      val result = withContext(Dispatchers.IO) { publishResult(item, workDir) }
+      publishResult(item, workDir)
       if (canceled[item.id] == true) {
         DownloadQueue.update(item.id) { it.copy(status = DownloadStatus.CANCELED, detail = "বাতিল করা হয়েছে") }
-      } else {
-        DownloadQueue.update(item.id) { result(it) }
       }
     }
   }
 
-  private suspend fun publishResult(item: DownloadItem, workDir: File): (DownloadItem) -> DownloadItem {
-    return try {
-      val file = withContext(Dispatchers.IO) {
-        workDir.listFiles()?.filter { it.isFile }?.maxByOrNull { it.length() }
+  private suspend fun publishResult(item: DownloadItem, workDir: File) {
+    val file = withContext(Dispatchers.IO) {
+      workDir.listFiles()?.filter { it.isFile }?.maxByOrNull { it.length() }
+    }
+    if (file == null) {
+      workDir.deleteRecursively()
+      DownloadQueue.update(item.id) {
+        it.copy(status = DownloadStatus.FAILED, error = "yt-dlp কোনো ফাইল তৈরি করেনি", detail = "ফেল হয়েছে")
       }
-      if (file == null) {
-        workDir.deleteRecursively()
-        return { it.copy(status = DownloadStatus.FAILED, error = "yt-dlp কোনো ফাইল তৈরি করেনি", detail = "ফেল হয়েছে") }
-      }
+      return
+    }
+    try {
       val uri = Storage.publish(this@DownloadService, file)
-      workDir.deleteRecursively()
-      { it.copy(status = DownloadStatus.COMPLETED, percent = 100f, outputName = file.name, uri = uri, detail = "সম্পন্ন") }
+      DownloadQueue.update(item.id) {
+        it.copy(status = DownloadStatus.COMPLETED, percent = 100f, outputName = file.name, uri = uri, detail = "সম্পন্ন")
+      }
     } catch (e: Exception) {
+      DownloadQueue.update(item.id) {
+        it.copy(status = DownloadStatus.FAILED, error = "সেভ করা যায়নি: ${e.message}", detail = "ফেল হয়েছে")
+      }
+    } finally {
       workDir.deleteRecursively()
-      { it.copy(status = DownloadStatus.FAILED, error = "সেভ করা যায়নি: ${e.message}", detail = "ফেল হয়েছে") }
     }
   }
 
