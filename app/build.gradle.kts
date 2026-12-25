@@ -10,8 +10,18 @@ android {
     applicationId = "com.example.boomdownloader"
     minSdk = 24
     targetSdk = 36
-    versionCode = 1
-    versionName = "1.0.0"
+    versionCode = 2
+    versionName = "1.0.1"
+    ndk { abiFilters += "arm64-v8a" }
+  }
+
+  signingConfigs {
+    // v1 (JAR) + v2/v3: works with every installer, including simple file managers.
+    getByName("debug") {
+      enableV1Signing = true
+      enableV2Signing = true
+      enableV3Signing = true
+    }
   }
 
   buildTypes {
